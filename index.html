@@ -6,185 +6,322 @@
 <title>Face by Case: a detective game inside a phone</title>
 <meta name="description" content="The maid of honor is dead. You have her phone. Read her texts, crack the passcodes and work out who's lying. A detective game for iPhone. The first case is free.">
 <meta name="apple-itunes-app" content="app-id=6850506620">
-<meta name="theme-color" content="#fff8e9">
+<meta name="theme-color" content="#0e0c0b">
 <link rel="canonical" href="https://facebycase.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Face by Case">
 <meta property="og:url" content="https://facebycase.com/">
 <meta property="og:title" content="The maid of honor is dead. You have her phone.">
 <meta property="og:description" content="Read her texts, crack the passcodes and work out who's lying. Face by Case is a detective game for iPhone. The first case is free.">
-<meta property="og:image" content="https://facebycase.com/img/og.jpg">
+<meta property="og:image" content="https://facebycase.com/img/og.jpg?2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The maid of honor is dead. You have her phone. Beside it, the home screen of a phone with unread messages.">
+<meta property="og:image:alt" content="An investigation board at night. An instant photo of the maid of honor, held by a red pin, next to her phone.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/fraunces-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/fraunces-800i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero-tall.webp" as="image" type="image/webp" media="(max-width:959px) and (min-height:481px)">
+<link rel="preload" href="img/hero-wide.webp" as="image" type="image/webp" media="(min-width:960px), (max-height:480px)">
 <style>
 @font-face { font-family:Fraunces; font-weight:900; src:url(fonts/fraunces-900.woff2) format("woff2"); font-display:swap; }
-@font-face { font-family:Fraunces; font-weight:800; font-style:italic; src:url(fonts/fraunces-800i.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:"Special Elite"; font-weight:400; src:url(fonts/elite-400.woff2) format("woff2"); font-display:swap; }
 @font-face { font-family:"DM Sans"; font-weight:400; src:url(fonts/dmsans-400.woff2) format("woff2"); font-display:swap; }
 @font-face { font-family:"DM Sans"; font-weight:700; src:url(fonts/dmsans-700.woff2) format("woff2"); font-display:swap; }
 
+/* Colors are the app's own case-board set: near-black board, lamp light, red string, aged paper. */
 :root {
-  --cream:#fff8e9; --ink:#1a1614; --ink-soft:#4b423b; --red:#b3242a; --yellow:#ffdf52;
-  --text:#f4eee4; --text-soft:#b5a99a; --line:#3a302a;
+  --night:#0e0c0b; --text:#f4eee4; --soft:#b5a99a; --red:#b3242a; --red-lit:#c92c33; --red-text:#ef5b5e;
+  --paper:#efe6d2; --ink:#1e1a17; --ink-soft:#5a4f45;
+  --display:Fraunces, Georgia, serif; --typed:"Special Elite", "Courier New", monospace;
   --gutter:20px;
-  color-scheme:light;
+  color-scheme:dark;
 }
 * { box-sizing:border-box; }
-html { -webkit-text-size-adjust:100%; text-size-adjust:100%; background:var(--cream); }
-body { margin:0; color:var(--ink); font:400 17px/1.5 "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; background:var(--night); }
+body { margin:0; background:var(--night) url(img/night.webp) 0 0/480px; color:var(--text); font:400 17px/1.55 "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
+main { overflow:hidden; }
+@supports (overflow-x:clip) { main { overflow:visible; overflow-x:clip; } }
 h1, h2, h3, p, ol, figure { margin:0; padding:0; }
-img { display:block; max-width:100%; }
+img, svg { display:block; }
+img { max-width:100%; }
+p { text-wrap:pretty; }
+h1, h2 { font:900 1em/1.03 var(--display); letter-spacing:-.018em; text-wrap:balance; }
+h1 em, h2 em { font-style:normal; color:var(--red-text); }
+h1 span, h1 em { display:block; }
 
-/* The same printed paper as the App Store pages, tinted per section. */
-.page, .cover, .file { background:var(--cream) url(img/paper.webp) 0 0/512px; background-blend-mode:multiply; }
-.page { display:flex; flex-direction:column; }
+/* ---- red string and pins ---- */
+.string { position:absolute; overflow:visible; pointer-events:none; }
+.string line { stroke-width:4; }
+.string .shade { stroke:#000; stroke-opacity:.55; stroke-width:5; transform:translate(3px, 8px); }
+.string .cord { stroke:#a81f26; }
+.string .twist { stroke:#e2595b; stroke-width:3; stroke-dasharray:3 4; stroke-opacity:.6; }
+.pin { position:absolute; z-index:3; width:44px; height:44px; margin:-22px 0 0 -22px; background:url(img/pin.webp) center/contain no-repeat; }
 
-/* On a phone the intro has no box of its own, so the button can stay at the
-   bottom of the screen until it reaches its place above the footer. */
-.intro { display:contents; }
-.brand, .headline, .lede { margin-inline:var(--gutter); }
-.brand { display:flex; align-items:center; gap:11px; padding-top:calc(16px + env(safe-area-inset-top)); font-size:14px; line-height:1.3; color:var(--ink-soft); }
-.brand b { display:block; font-size:17px; color:var(--ink); }
-.brand img { width:42px; height:42px; border-radius:10px; }
+/* ---- first screen ---- */
+.hero { position:relative; min-height:max(100vh, 560px); min-height:max(100svh, 560px); overflow:hidden; }
+/* The picture grows with the height of the screen, so the photo and the phone fill the space under the headline. */
+.hero picture { position:absolute; left:50%; bottom:clamp(-30px, 40vh - 280px, 22px); bottom:clamp(-30px, 40svh - 280px, 22px); width:clamp(100%, 57vh, 130%); width:clamp(100%, 57svh, 130%); transform:translateX(-50%); }
+.hero picture img { width:100%; height:auto; -webkit-mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.copy { position:relative; z-index:2; padding:calc(16px + env(safe-area-inset-top)) var(--gutter) 0; }
+.brand { display:flex; align-items:center; gap:10px; font:400 15px/1.2 var(--typed); letter-spacing:.02em; color:var(--soft); }
+.brand img { width:34px; height:34px; border-radius:8px; box-shadow:0 0 0 1px rgba(244,238,228,.16); }
+.brand b { font-weight:400; color:var(--text); }
+h1 { margin-top:20px; font-size:min(12.2vw, 60px); text-shadow:0 2px 18px rgba(14,12,11,.8); }
+.lede span { white-space:nowrap; }
+.lede { margin-top:14px; max-width:21em; color:#d9cfc1; text-shadow:0 1px 10px var(--night); }
 
-.headline, .cover h2, .file h2 { font-family:Fraunces, Georgia, serif; font-weight:900; letter-spacing:-.015em; line-height:1.02; text-wrap:balance; }
-.headline em, .cover h2 em { font-weight:800; font-size:1.18em; line-height:.98; color:var(--red); }
-.headline span, .headline em, .cover h2 span, .cover h2 em { display:block; }
-.headline { margin-top:22px; font-size:clamp(34px, 11.5vw, 64px); }
-.lede { margin-top:18px; max-width:33em; }
+/* ---- the App Store button: pinned to the bottom on a phone ---- */
+.get a { display:block; padding:12px 26px 11px; border-radius:10px; color:#fff8ee; text-align:center; text-decoration:none; line-height:1.3;
+  background:linear-gradient(#d2323a, #ac2027); box-shadow:inset 0 1px 0 rgba(255,214,196,.42), inset 0 -2px 0 rgba(60,4,6,.4), 0 0 0 1px #5d0f13, 0 10px 28px rgba(0,0,0,.6);
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+.get strong { display:block; font-size:19px; letter-spacing:-.005em; }
+.get span { font-size:14px; color:#ffdcd4; }
+.get a:active { background:linear-gradient(#a91f26, #951a20); }
+@media (hover:hover) { .get a:hover { background:linear-gradient(#e03a42, #ba262d); } }
+.get-end { display:none; }
+@media (max-width:959px) {
+  .get-first { position:fixed; z-index:9; left:0; right:0; bottom:0; padding:28px 16px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, rgba(14,12,11,.86) 42%, var(--night)); pointer-events:none; }
+  .get-first a { max-width:430px; margin:0 auto; pointer-events:auto; }
+}
 
-.cover { padding:56px var(--gutter) 72px; overflow:hidden; }
-.cover h2 { font-size:clamp(33px, 10.6vw, 60px); text-align:center; }
-.cover-phone { padding-top:34px; }
-.cover-chat { background-color:var(--red); color:var(--cream); }
-.cover-chat h2 em { color:var(--yellow); }
+/* ---- three pieces of evidence ---- */
+.exhibit { position:relative; isolation:isolate; padding:76px var(--gutter) 0; }
+.tag { display:inline-block; padding:6px 10px 4px; background:var(--red); color:#fff3ea; font:400 14px/1.2 var(--typed); letter-spacing:.05em; transform:rotate(-1.6deg); box-shadow:0 3px 8px rgba(0,0,0,.5); }
+.exhibit h2, .files h2, .end h2 { margin-top:16px; font-size:min(10.4vw, 52px); }
+.exhibit .say p:not(.tag) { margin-top:14px; max-width:27em; color:#d9cfc1; }
+.item { position:relative; width:min(74vw, 330px); margin:52px auto 0; }
+.item::before, .files::before, .end::before { content:""; position:absolute; z-index:-1; inset:-24% -60% -16%; background:url(img/cork.webp) 0 0/420px; opacity:.62;
+  -webkit-mask-image:radial-gradient(closest-side, #000 18%, rgba(0,0,0,.5) 52%, transparent); mask-image:radial-gradient(closest-side, #000 18%, rgba(0,0,0,.5) 52%, transparent); }
+.files, .end { isolation:isolate; }
+.files::before { inset:6% -30% -4%; opacity:.4; }
+.end::before { inset:-30% -30% -40%; opacity:.45; }
+.print { position:relative; z-index:1; padding:26px 11px 46px; background:var(--paper) url(img/paper.webp) 0 0/400px; transform:rotate(var(--turn, -2.2deg));
+  box-shadow:0 1px 2px rgba(0,0,0,.7), 0 26px 44px rgba(0,0,0,.65); }
+.print img { width:100%; height:auto; object-fit:cover; object-position:top; }
+.print .crop-lock { aspect-ratio:720/1060; }
+.print .crop-board { aspect-ratio:720/965; }
+.print figcaption { position:absolute; left:0; right:0; bottom:12px; text-align:center; font:400 17px/1.2 var(--typed); color:var(--ink); }
+.item .pin { left:50%; top:12px; }
+.item .string { left:-60vw; top:12px; width:calc(100% + 120vw); height:1px; }
+.wide-string { display:none; }
 
-.print { width:min(78%, 380px); margin:0 auto; padding:7px; background:#fffdf5; box-shadow:0 2px 3px rgba(32,11,5,.3), 0 14px 26px rgba(32,11,5,.34); transform:rotate(-2.2deg); }
-.print img { width:100%; height:auto; }
-.cover h2 + .print { margin-top:36px; }
-.cover-chat .print { transform:rotate(2.1deg); }
-.cover-board .print { transform:rotate(-2deg); }
+/* ---- the case files ---- */
+.files { position:relative; padding:104px var(--gutter) 0; }
+.files > p { margin-top:14px; max-width:30em; color:#d9cfc1; }
+.cases { list-style:none; margin-top:44px; }
+.cases li { position:relative; display:grid; grid-template-columns:minmax(0, 43%) minmax(0, 1fr); gap:20px; align-items:center; padding-bottom:34px; }
+.polaroid { position:relative; z-index:1; padding:7px 7px 24px; background:var(--paper) url(img/paper.webp) 0 0/300px; transform:rotate(var(--turn, -2deg)); box-shadow:0 1px 2px rgba(0,0,0,.6), 0 16px 26px rgba(0,0,0,.6); }
+.polaroid img { width:100%; height:auto; background:#000; }
+.polaroid figcaption { position:absolute; left:0; right:0; bottom:4px; text-align:center; font:400 13px/1.2 var(--typed); color:var(--ink); }
+.stamp { position:absolute; right:12px; bottom:32px; padding:5px 8px 2px; border:2px solid #fff3ea; border-radius:4px; background:rgba(14,12,11,.55); color:#fff3ea; font:400 14px/1.1 var(--typed); letter-spacing:.09em; transform:rotate(-8deg); }
+.cases .pin { left:calc(21.5% - 4px); top:4px; width:34px; height:34px; margin:-17px 0 0 -17px; }
+.cases h3 { font:900 21px/1.15 var(--display); letter-spacing:-.01em; text-wrap:balance; }
+.cases .kind { text-wrap:balance; margin-top:5px; font:400 13px/1.35 var(--typed); color:var(--red-text); }
+.cases .hook { margin-top:7px; font-size:15.5px; line-height:1.45; color:#d9cfc1; }
+.cases .string { display:none; }
+.cases li:not(:last-child)::before { content:""; position:absolute; left:calc(21.5% - 6px); top:4px; bottom:-4px; width:4px; background:repeating-linear-gradient(168deg, #c9383d 0 2px, #8f181e 2px 5px); box-shadow:6px 5px 5px rgba(0,0,0,.55); }
 
-.file { background:var(--ink); color:var(--text); padding:60px var(--gutter) calc(136px + env(safe-area-inset-bottom)); }
-.file h2 { font-size:clamp(29px, 8.4vw, 42px); line-height:1.08; }
-.file h2 + p { margin-top:16px; }
-.file p { max-width:36em; }
-.file .cases-title { margin-top:56px; }
-.cases { list-style:none; margin-top:12px; max-width:36em; }
-.cases li { padding:16px 0; border-bottom:1px solid var(--line); }
-.cases h3 { font:900 20px/1.25 Fraunces, Georgia, serif; }
-.cases p { margin-top:4px; color:var(--text-soft); }
-.file .price { margin-top:24px; }
+/* ---- what it costs, on a pinned note ---- */
+.end { position:relative; padding:64px var(--gutter) 0; }
+.note { position:relative; max-width:34em; margin:0 auto; padding:34px 24px 26px; background:var(--paper) url(img/paper.webp) 0 0/400px; color:var(--ink); transform:rotate(-.7deg); box-shadow:0 1px 2px rgba(0,0,0,.6), 0 20px 36px rgba(0,0,0,.6); }
+.note .pin { left:50%; top:4px; }
+.note h2 { margin-top:0; font-size:27px; line-height:1.12; }
+.note p { margin-top:12px; font-size:16.5px; }
 
-.get { order:1; position:sticky; bottom:0; z-index:2; margin-top:calc(-96px - env(safe-area-inset-bottom)); padding:10px var(--gutter) calc(14px + env(safe-area-inset-bottom)); pointer-events:none; }
-.get a { display:block; max-width:420px; margin:0 auto; padding:11px 20px 12px; border-radius:14px; background:var(--yellow); color:var(--ink); text-align:center; text-decoration:none; line-height:1.3; box-shadow:0 0 0 1px rgba(26,22,20,.16), 0 3px 6px rgba(26,22,20,.24), 0 10px 26px rgba(26,22,20,.34); pointer-events:auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
-.get strong { display:block; font-size:18px; }
-.get span { font-size:14px; }
-.get a:active { background:#f2cf3a; }
-@media (hover:hover) { .get a:hover { background:#ffe672; } }
-
-.foot { order:2; background:var(--ink); color:var(--text-soft); padding:28px var(--gutter) calc(36px + env(safe-area-inset-bottom)); font-size:15px; }
-.foot p { max-width:40em; }
-.foot p + p { margin-top:14px; }
+.foot { position:relative; padding:64px var(--gutter) calc(136px + env(safe-area-inset-bottom)); color:var(--soft); font-size:15px; }
+.foot p { max-width:42em; }
+.foot p + p { margin-top:12px; }
 .foot a { color:var(--text); text-underline-offset:3px; }
-.foot nav { display:flex; gap:8px 24px; flex-wrap:wrap; margin:6px 0 8px; }
+.foot nav { display:flex; flex-wrap:wrap; gap:4px 26px; margin:6px 0 10px; }
 .foot nav a { padding:10px 0; }
+a:focus-visible { outline:3px solid #ffdf52; outline-offset:4px; }
 
-a:focus-visible { outline:3px solid #2345c4; outline-offset:3px; }
-.foot a:focus-visible { outline-color:var(--yellow); }
-
-@media (min-width:700px) and (max-width:959px) {
+@media (min-width:600px) and (max-width:959px) {
   :root { --gutter:48px; }
-  .headline { font-size:72px; }
+  .hero picture { width:clamp(560px, 68vh, 100%); -webkit-mask-image:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  h1 { font-size:72px; }
+  .lede { font-size:20px; }
+  .polaroid { max-width:260px; }
 }
 
-/* A phone held sideways: a floating button would cover the headline. */
+/* A phone held sideways: the wide picture, and a button that stays in place. */
 @media (max-width:959px) and (max-height:480px) {
-  .headline { font-size:44px; }
-  .get { order:0; position:static; margin-top:20px; padding:0 var(--gutter); }
-  .get a { margin:0; max-width:340px; }
-  .file { padding-bottom:40px; }
+  .hero { min-height:0; padding-bottom:28px; }
+  .hero picture { left:auto; right:0; top:0; bottom:auto; width:66%; transform:none; -webkit-mask-image:linear-gradient(90deg, transparent, #000 40%); mask-image:linear-gradient(90deg, transparent, #000 40%); }
+  h1 { margin-top:12px; font-size:34px; }
+  .lede { margin-top:10px; font-size:16px; }
+  .get-first { position:relative; z-index:2; padding:12px 0 0; background:none; }
+  .get-first a { margin:0; max-width:320px; }
+  .foot { padding-bottom:40px; }
 }
 
-/* Wide screens: the hook and the button stay put, the covers scroll past. */
+/* ---- wide screens: one string runs from pin to pin down the whole board ---- */
 @media (min-width:960px) {
-  :root { --gutter:clamp(40px, 5vw, 88px); }
-  .page { display:grid; grid-template-columns:minmax(0, 47fr) minmax(0, 53fr); grid-template-rows:auto auto; }
-  .intro { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; grid-row:1 / span 2; align-self:start; min-height:100vh; padding:48px var(--gutter); }
-  .brand, .headline, .lede { margin-inline:0; }
-  .brand { padding-top:0; }
-  .brand img { width:44px; height:44px; border-radius:11px; }
-  .headline { margin-top:28px; font-size:clamp(46px, 4.9vw, 84px); }
-  .lede { margin-top:24px; font-size:19px; max-width:27em; }
-  .get { position:static; margin-top:34px; padding:0; }
-  .get a { padding:14px 34px 15px; }
-  .get strong { font-size:20px; }
-  .scroll { grid-column:2; }
-  .foot { grid-column:2; }
-  .cover { padding-block:72px 96px; }
-  .cover h2 { font-size:clamp(42px, 4.5vw, 68px); }
-  .cover-phone { min-height:100vh; display:grid; place-items:center; padding-block:56px; }
-  .cover-phone .print { width:min(70%, 380px, calc((100vh - 130px) / 2)); }
-  .file { padding-block:88px 40px; }
-  .brand { font-size:15px; }
-  .brand b { font-size:18px; }
+  :root { --gutter:clamp(44px, 6vw, 110px); --side:max(var(--gutter), calc(50vw - 660px)); }
+  .hero { display:flex; align-items:center; min-height:max(100vh, 620px); max-height:1100px; }
+  .hero picture { inset:0; width:auto; transform:none; }
+  .hero picture img { width:100%; height:100%; object-fit:cover; object-position:100% 50%; -webkit-mask-image:linear-gradient(#000 80%, transparent); mask-image:linear-gradient(#000 80%, transparent); }
+  .copy { padding:0 0 0 var(--side); }
+  .brand { font-size:17px; }
+  .brand img { width:44px; height:44px; border-radius:10px; }
+  h1 { margin-top:30px; font-size:clamp(48px, 5.7vw, 100px); }
+  .lede { margin-top:22px; font-size:19px; max-width:min(31em, 41vw); }
+  .get-first { margin-top:32px; }
+  .get a { display:inline-block; padding:15px 38px 13px; }
+  .get strong { font-size:21px; }
+
+  .exhibit { display:grid; grid-template-columns:1fr 1fr; padding:120px var(--side) 0; }
+  .exhibit .item { grid-row:1; width:min(370px, 80%); margin:0 auto; }
+  .exhibit .say { align-self:start; padding-top:96px; }
+  .exhibit h2, .files h2, .end h2 { margin-top:20px; font-size:clamp(44px, 4.5vw, 66px); }
+  .exhibit .say p:not(.tag) { font-size:19px; }
+  .exhibit:nth-of-type(odd) .item { grid-column:2; }
+  .item .string { display:none; }
+  .wide-string { display:block; left:var(--side); right:var(--side); width:auto; top:132px; height:100%; z-index:0; }
+  .wide-string { width:calc(100% - 2 * var(--side)); }
+
+  .files { padding:150px var(--side) 0; }
+  .files > p { font-size:19px; }
+  .cases { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:26px; margin-top:84px; }
+  .cases li { display:block; padding:var(--drop, 0px) 0 0; }
+  .polaroid { padding:9px 9px 34px; }
+  .polaroid figcaption { bottom:9px; font-size:15px; }
+  .stamp { bottom:44px; }
+  .cases .pin { left:50%; top:calc(var(--drop, 0px) + 4px); width:40px; height:40px; margin:-20px 0 0 -20px; }
+  .cases li::before { display:none; }
+  .cases .string { display:block; left:50%; top:4px; width:calc(100% + 26px); height:1px; }
+  .cases h3 { margin-top:24px; font-size:22px; }
+  .cases .kind { font-size:14px; }
+
+  .end { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; padding:130px var(--side) 0; }
+  .note { margin:0; padding:44px 38px 34px; }
+  .get-end { display:block; margin-top:30px; }
+  .foot { display:grid; grid-template-columns:1fr auto; gap:0 64px; padding:110px var(--side) 48px; }
+  .foot p { grid-column:1; }
+  .foot nav { grid-column:2; grid-row:1; margin:0; }
+  .foot nav a { padding:0; }
 }
-@media (min-width:960px) and (min-height:600px) {
-  .intro { position:sticky; top:0; }
+@media (max-width:959px) { .end > div:not(.note) { display:none; } }
+
+/* The lamp comes on, then the string is pulled tight as you scroll. */
+@media (prefers-reduced-motion:no-preference) {
+  .hero picture { animation:lamp 1s linear both; }
+  @keyframes lamp { 0% { opacity:.12 } 14% { opacity:.75 } 20% { opacity:.3 } 34% { opacity:.9 } 42% { opacity:.55 } 100% { opacity:1 } }
+  @supports (animation-timeline:view()) {
+    .wide-string { animation:pull linear both; animation-timeline:view(); animation-range:entry-crossing 0% entry-crossing 100%; }
+    @keyframes pull { from { clip-path:inset(-20px -20px 100% -20px) } to { clip-path:inset(-20px) } }
+  }
 }
 </style>
 </head>
 <body>
-<main class="page">
-  <div class="intro">
-    <p class="brand"><img src="img/icon.png" width="42" height="42" alt=""><span><b>Face by Case</b>A detective game for iPhone</span></p>
-    <h1 class="headline"><span>The maid of </span><span>honor is dead. </span><em>You have </em><em>her phone.</em></h1>
-    <p class="lede">Her texts are all still there. Her photos know where she was. And somebody in the bridal group chat is lying to everyone.</p>
-    <p class="get"><a href="https://apps.apple.com/us/app/id6850506620"><strong>Play the first case free</strong><span>On the App Store, for iPhone</span></a></p>
-  </div>
+<main>
+  <header class="hero">
+    <picture>
+      <source media="(min-width:960px), (max-height:480px)" srcset="img/hero-wide.webp">
+      <img src="img/hero-tall.webp" width="1024" height="1536" fetchpriority="high" alt="An investigation board under a desk lamp. The maid of honor's photo hangs from a red pin. Red string runs to four photos turned face down. Her phone lies beside her, unlocked.">
+    </picture>
+    <div class="copy">
+      <p class="brand"><img src="img/icon.png" width="44" height="44" alt=""><span><b>Face by Case</b><br>A detective game for iPhone</span></p>
+      <h1><span>The maid of </span><span>honor is dead. </span><em>You have </em><em>her phone.</em></h1>
+      <p class="lede">Read her texts. Crack her passcodes. <span>Work out who's lying.</span></p>
+      <p class="get get-first"><a href="https://apps.apple.com/us/app/id6850506620"><strong>Play the first case free</strong><span>On the App Store, for iPhone</span></a></p>
+    </div>
+  </header>
 
-  <div class="scroll">
-    <section class="cover cover-phone">
-      <figure class="print"><img src="img/phone.webp" width="800" height="1596" fetchpriority="high" alt="The victim's home screen: photos, notes, mail, a bank app, two apps with locks on them, 14 unread messages, and a yellow tab that says Cass has a question."></figure>
-    </section>
+  <section class="exhibit">
+    <svg class="string wide-string" aria-hidden="true"><line class="shade" x1="75%" y1="0" x2="25%" y2="100%"/><line class="cord" x1="75%" y1="0" x2="25%" y2="100%"/><line class="twist" x1="75%" y1="0" x2="25%" y2="100%"/></svg>
+    <div class="say">
+      <p class="tag">Messages</p>
+      <h2>Someone in this chat <em>is lying.</em></h2>
+      <p>Her texts, photos, mail and notes are all still there. Read what people told her, then what they told each other.</p>
+    </div>
+    <div class="item">
+      <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="-46" x2="50%" y2="0"/><line class="shade" x1="50%" y1="0" x2="100%" y2="58"/><line class="cord" x1="0" y1="-46" x2="50%" y2="0"/><line class="cord" x1="50%" y1="0" x2="100%" y2="58"/><line class="twist" x1="0" y1="-46" x2="50%" y2="0"/><line class="twist" x1="50%" y1="0" x2="100%" y2="58"/></svg>
+      <i class="pin"></i>
+      <figure class="print"><img src="img/chat.webp" width="720" height="1564" loading="lazy" alt="A group chat called Bride Squad. The bride says the wedding is still on. A bridesmaid suggests an empty chair with the maid of honor's flowers."><figcaption>Exhibit A</figcaption></figure>
+    </div>
+  </section>
 
-    <section class="cover cover-chat">
-      <h2><span>Someone in </span><span>this chat </span><em>is lying.</em></h2>
-      <figure class="print"><img src="img/chat.webp" width="800" height="1512" loading="lazy" alt="A group chat called Bride Squad. The bride says the wedding is still on. A bridesmaid suggests an empty chair with the maid of honor's flowers."></figure>
-    </section>
+  <section class="exhibit" style="--turn:2.4deg">
+    <svg class="string wide-string" aria-hidden="true"><line class="shade" x1="25%" y1="0" x2="75%" y2="100%"/><line class="cord" x1="25%" y1="0" x2="75%" y2="100%"/><line class="twist" x1="25%" y1="0" x2="75%" y2="100%"/></svg>
+    <div class="say">
+      <p class="tag">Passcodes</p>
+      <h2>She locked <em>two of her apps.</em></h2>
+      <p>You get a hint. The rest is in what people let slip.</p>
+    </div>
+    <div class="item">
+      <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="52" x2="50%" y2="0"/><line class="shade" x1="50%" y1="0" x2="100%" y2="-40"/><line class="cord" x1="0" y1="52" x2="50%" y2="0"/><line class="cord" x1="50%" y1="0" x2="100%" y2="-40"/><line class="twist" x1="0" y1="52" x2="50%" y2="0"/><line class="twist" x1="50%" y1="0" x2="100%" y2="-40"/></svg>
+      <i class="pin"></i>
+      <figure class="print"><img class="crop-lock" src="img/lock.webp" width="720" height="1564" loading="lazy" alt="A passcode screen for a payment app called PayWhip. The hint is a turtle and a cake."><figcaption>Exhibit B</figcaption></figure>
+    </div>
+  </section>
 
-    <section class="cover cover-board">
-      <h2><span>Every answer </span><em>puts a face </em><span>on the board.</span></h2>
-      <figure class="print"><img src="img/board.webp" width="800" height="1412" loading="lazy" alt="A cork board with instant photos of the people around Laney Price, the maid of honor, joined by red string."></figure>
-    </section>
+  <section class="exhibit" style="--turn:-1.6deg">
+    <div class="say">
+      <p class="tag">The board</p>
+      <h2>Every answer <em>puts a face</em> on the board.</h2>
+      <p>Type your answers. No multiple choice. When the board is full, point at the person who did it.</p>
+    </div>
+    <div class="item">
+      <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="-38" x2="50%" y2="0"/><line class="shade" x1="50%" y1="0" x2="100%" y2="44"/><line class="cord" x1="0" y1="-38" x2="50%" y2="0"/><line class="cord" x1="50%" y1="0" x2="100%" y2="44"/><line class="twist" x1="0" y1="-38" x2="50%" y2="0"/><line class="twist" x1="50%" y1="0" x2="100%" y2="44"/></svg>
+      <i class="pin"></i>
+      <figure class="print"><img class="crop-board" src="img/board.webp" width="720" height="1564" loading="lazy" alt="A cork board with instant photos of the people around Laney Price, the maid of honor, joined by red string."><figcaption>Exhibit C</figcaption></figure>
+    </div>
+  </section>
 
-    <section class="file">
-      <h2>How it plays</h2>
-      <p>Face by Case is a detective game you play inside a phone. Read the messages. Scroll the photos. Crack passcodes from what people let slip. Then type what you think happened, in your own words. No multiple choice. When the board is full, point at the person who did it.</p>
+  <section class="files">
+    <h2>Five phones. <em>Five cases.</em></h2>
+    <p>Two murders, a missing person, a theft and a fraud. Each case hands you somebody else's phone.</p>
+    <ol class="cases">
+      <li style="--turn:-2.4deg; --drop:0px">
+        <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="0" x2="100%" y2="34"/><line class="cord" x1="0" y1="0" x2="100%" y2="34"/><line class="twist" x1="0" y1="0" x2="100%" y2="34"/></svg><i class="pin"></i>
+        <figure class="polaroid"><img src="img/case-1.webp" width="480" height="480" loading="lazy" alt="A woman with copper hair pinned up with small white flowers."><figcaption>Case #001</figcaption><span class="stamp">FREE</span></figure>
+        <div><h3>Forever Hold Your Peace</h3><p class="kind">Murder, about 40 min</p><p class="hook">Nine days before the wedding, the maid of honor is killed. Her phone knows who lied.</p></div>
+      </li>
+      <li style="--turn:1.8deg; --drop:34px">
+        <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="34" x2="100%" y2="8"/><line class="cord" x1="0" y1="34" x2="100%" y2="8"/><line class="twist" x1="0" y1="34" x2="100%" y2="8"/></svg><i class="pin"></i>
+        <figure class="polaroid"><img src="img/case-2.webp" width="480" height="480" loading="lazy" alt="A woman with a pale blond bob and a dark green coat."><figcaption>Case #002</figcaption></figure>
+        <div><h3>Saved As</h3><p class="kind">Murder, about 50 min</p><p class="hook">Four women, one boyfriend, none of them under her own name.</p></div>
+      </li>
+      <li style="--turn:-1.4deg; --drop:8px">
+        <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="8" x2="100%" y2="40"/><line class="cord" x1="0" y1="8" x2="100%" y2="40"/><line class="twist" x1="0" y1="8" x2="100%" y2="40"/></svg><i class="pin"></i>
+        <figure class="polaroid"><img src="img/case-3.webp" width="480" height="480" loading="lazy" alt="A woman in a rain hood and wire glasses, lit by a screen."><figcaption>Case #003</figcaption></figure>
+        <div><h3>Still Typing</h3><p class="kind">Missing person, about 55 min</p><p class="hook">She's been missing nine days. This morning she liked a photo.</p></div>
+      </li>
+      <li style="--turn:2.2deg; --drop:40px">
+        <svg class="string" aria-hidden="true"><line class="shade" x1="0" y1="40" x2="100%" y2="12"/><line class="cord" x1="0" y1="40" x2="100%" y2="12"/><line class="twist" x1="0" y1="40" x2="100%" y2="12"/></svg><i class="pin"></i>
+        <figure class="polaroid"><img src="img/case-4.webp" width="480" height="480" loading="lazy" alt="A young woman in a red party hat. Behind her, an older woman in a yellow one."><figcaption>Case #004</figcaption></figure>
+        <div><h3>Happy Birthday, Dot</h3><p class="kind">Theft, about 40 min</p><p class="hook">A $3.1 million lottery ticket vanishes off Grandma's refrigerator. No strangers. Just family.</p></div>
+      </li>
+      <li style="--turn:-2deg; --drop:12px">
+        <i class="pin"></i>
+        <figure class="polaroid"><img src="img/case-5.webp" width="480" height="480" loading="lazy" alt="A woman with short dark hair in a green uniform shirt."><figcaption>Case #005</figcaption></figure>
+        <div><h3>Get Well Soon</h3><p class="kind">Fraud, about 50 min</p><p class="hook">A whole town paid for her treatment. The hospital has never heard of her.</p></div>
+      </li>
+    </ol>
+  </section>
 
-      <h2 class="cases-title">Five cases, five very different phones</h2>
-      <ol class="cases">
-        <li><h3>Forever Hold Your Peace</h3><p>Nine days before the wedding, the maid of honor is killed. Her phone knows who lied.</p></li>
-        <li><h3>Saved As</h3><p>Four women, one boyfriend, none of them under her own name.</p></li>
-        <li><h3>Still Typing</h3><p>She's been missing nine days. This morning she liked a photo.</p></li>
-        <li><h3>Happy Birthday, Dot</h3><p>A $3.1 million lottery ticket vanishes off Grandma's refrigerator. No strangers. Just family.</p></li>
-        <li><h3>Get Well Soon</h3><p>A whole town paid for her treatment. The hospital has never heard of her.</p></li>
-      </ol>
-      <p class="price">The first case is free from the first text to the last question, with no ads and no waiting. Solve it and the other four open, each with free questions to start. After that, keep going with short ads and waiting time, or subscribe to Premium and skip both.</p>
-    </section>
-  </div>
-
-  <footer class="foot">
-    <p>Stuck on a case, or writing about the game? Email <a href="mailto:dualody.app@gmail.com">dualody.app@gmail.com</a>.</p>
-    <nav aria-label="Help and legal"><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a></nav>
-    <p>Face by Case is fiction. The people, companies and apps in it are made up. Cases deal with death, deception and family secrets.</p>
-    <p>© 2026 Dualody Studio. App Store and iPhone are trademarks of Apple Inc.</p>
-  </footer>
+  <section class="end">
+    <div>
+      <h2>Her phone is <em>unlocked.</em></h2>
+      <p class="get get-end"><a href="https://apps.apple.com/us/app/id6850506620"><strong>Play the first case free</strong><span>On the App Store, for iPhone</span></a></p>
+    </div>
+    <div class="note">
+      <i class="pin"></i>
+      <h2>What's free</h2>
+      <p>The first case is free from the first text to the last question, with no ads and no waiting. Solve it and the other four open, each with free questions to start.</p>
+      <p>After that, keep going with short ads and waiting time, or subscribe to Premium and skip both.</p>
+    </div>
+  </section>
 </main>
+
+<footer class="foot">
+  <p>Stuck on a case, or writing about the game? Email <a href="mailto:dualody.app@gmail.com">dualody.app@gmail.com</a>.</p>
+  <nav aria-label="Help and legal"><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a></nav>
+  <p>Face by Case is fiction. The people, companies and apps in it are made up. Cases deal with death, deception and family secrets.</p>
+  <p>© 2026 Dualody Studio. App Store and iPhone are trademarks of Apple Inc.</p>
+</footer>
 </body>
 </html>
