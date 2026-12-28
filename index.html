@@ -27,7 +27,6 @@
 @font-face { font-family:Fraunces; font-weight:900; src:url(fonts/fraunces-900.woff2) format("woff2"); font-display:swap; }
 @font-face { font-family:"Special Elite"; font-weight:400; src:url(fonts/elite-400.woff2) format("woff2"); font-display:swap; }
 @font-face { font-family:"DM Sans"; font-weight:400; src:url(fonts/dmsans-400.woff2) format("woff2"); font-display:swap; }
-@font-face { font-family:"DM Sans"; font-weight:700; src:url(fonts/dmsans-700.woff2) format("woff2"); font-display:swap; }
 
 /* Colors are the app's own case-board set: near-black board, lamp light, red string, aged paper. */
 :root {
@@ -71,19 +70,18 @@ h1 { margin-top:20px; font-size:min(12.2vw, 60px); text-shadow:0 2px 18px rgba(1
 .lede span { white-space:nowrap; }
 .lede { margin-top:14px; max-width:21em; color:#d9cfc1; text-shadow:0 1px 10px var(--night); }
 
-/* ---- the App Store button: pinned to the bottom on a phone ---- */
-.get a { display:block; padding:12px 26px 11px; border-radius:10px; color:#fff8ee; text-align:center; text-decoration:none; line-height:1.3;
-  background:linear-gradient(#d2323a, #ac2027); box-shadow:inset 0 1px 0 rgba(255,214,196,.42), inset 0 -2px 0 rgba(60,4,6,.4), 0 0 0 1px #5d0f13, 0 10px 28px rgba(0,0,0,.6);
-  touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
-.get strong { display:block; font-size:19px; letter-spacing:-.005em; }
-.get span { font-size:14px; color:#ffdcd4; }
-.get a:active { background:linear-gradient(#a91f26, #951a20); }
-@media (hover:hover) { .get a:hover { background:linear-gradient(#e03a42, #ba262d); } }
+/* ---- Apple's own App Store badge (img/app-store.svg): never recolor, tilt, shadow or animate it,
+        and keep a quarter of its height clear on every side. Pinned to the bottom on a phone. ---- */
+.get a { display:inline-flex; align-items:center; gap:18px; color:var(--text); text-decoration:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+.get img { flex:none; width:auto; height:54px; }
+.get span { font:400 16px/1.3 var(--typed); }
 .get-end { display:none; }
 @media (max-width:959px) {
-  .get-first { position:fixed; z-index:9; left:0; right:0; bottom:0; padding:28px 16px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, rgba(14,12,11,.86) 42%, var(--night)); pointer-events:none; }
-  .get-first a { max-width:430px; margin:0 auto; pointer-events:auto; }
+  .get-first { position:fixed; z-index:9; left:0; right:0; bottom:0; padding:44px var(--gutter) calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, rgba(14,12,11,.9) 40%, var(--night) 62%); pointer-events:none; }
+  .get-first a { display:flex; flex-direction:row-reverse; justify-content:space-between; max-width:430px; margin:0 auto; pointer-events:auto; }
 }
+@media (min-width:600px) and (max-width:959px) { .get-first a { flex-direction:row; justify-content:flex-start; max-width:none; } }
+@media (max-width:350px) { .get a { gap:14px; } .get img { height:48px; } .get span { font-size:15px; } }
 
 /* ---- three pieces of evidence ---- */
 .exhibit { position:relative; isolation:isolate; padding:76px var(--gutter) 0; }
@@ -151,8 +149,8 @@ a:focus-visible { outline:3px solid #ffdf52; outline-offset:4px; }
   .hero picture { left:auto; right:0; top:0; bottom:auto; width:66%; transform:none; -webkit-mask-image:linear-gradient(90deg, transparent, #000 40%); mask-image:linear-gradient(90deg, transparent, #000 40%); }
   h1 { margin-top:12px; font-size:34px; }
   .lede { margin-top:10px; font-size:16px; }
-  .get-first { position:relative; z-index:2; padding:12px 0 0; background:none; }
-  .get-first a { margin:0; max-width:320px; }
+  .get-first { position:relative; z-index:2; padding:16px 0 0; background:none; }
+  .get-first a { display:inline-flex; flex-direction:row; margin:0; }
   .foot { padding-bottom:40px; }
 }
 
@@ -168,8 +166,9 @@ a:focus-visible { outline:3px solid #ffdf52; outline-offset:4px; }
   h1 { margin-top:30px; font-size:clamp(48px, 5.7vw, 100px); }
   .lede { margin-top:22px; font-size:19px; max-width:min(31em, 41vw); }
   .get-first { margin-top:32px; }
-  .get a { display:inline-block; padding:15px 38px 13px; }
-  .get strong { font-size:21px; }
+  .get a { gap:22px; }
+  .get img { height:64px; }
+  .get span { font-size:18px; }
 
   .exhibit { display:grid; grid-template-columns:1fr 1fr; padding:120px var(--side) 0; }
   .exhibit .item { grid-row:1; width:min(370px, 80%); margin:0 auto; }
@@ -226,7 +225,7 @@ a:focus-visible { outline:3px solid #ffdf52; outline-offset:4px; }
       <p class="brand"><img src="img/icon.png" width="44" height="44" alt=""><span><b>Face by Case</b><br>A detective game for iPhone</span></p>
       <h1><span>The maid of </span><span>honor is dead. </span><em>You have </em><em>her phone.</em></h1>
       <p class="lede">Read her texts. Crack her passcodes. <span>Work out who's lying.</span></p>
-      <p class="get get-first"><a href="https://apps.apple.com/us/app/id6850506620"><strong>Play the first case free</strong><span>On the App Store, for iPhone</span></a></p>
+      <p class="get get-first"><a href="https://apps.apple.com/us/app/id6850506620"><img src="img/app-store.svg" width="162" height="54" alt="Download on the App Store"><span>The first<br>case is free.</span></a></p>
     </div>
   </header>
 
@@ -306,7 +305,7 @@ a:focus-visible { outline:3px solid #ffdf52; outline-offset:4px; }
   <section class="end">
     <div>
       <h2>Her phone is <em>unlocked.</em></h2>
-      <p class="get get-end"><a href="https://apps.apple.com/us/app/id6850506620"><strong>Play the first case free</strong><span>On the App Store, for iPhone</span></a></p>
+      <p class="get get-end"><a href="https://apps.apple.com/us/app/id6850506620"><img src="img/app-store.svg" width="162" height="54" alt="Download on the App Store"><span>The first<br>case is free.</span></a></p>
     </div>
     <div class="note">
       <i class="pin"></i>
@@ -321,7 +320,7 @@ a:focus-visible { outline:3px solid #ffdf52; outline-offset:4px; }
   <p>Stuck on a case, or writing about the game? Email <a href="mailto:dualody.app@gmail.com">dualody.app@gmail.com</a>.</p>
   <nav aria-label="Help and legal"><a href="support.html">Support</a><a href="privacy.html">Privacy Policy</a></nav>
   <p>Face by Case is fiction. The people, companies and apps in it are made up. Cases deal with death, deception and family secrets.</p>
-  <p>© 2026 Dualody Studio. App Store and iPhone are trademarks of Apple Inc.</p>
+  <p>© 2026 Dualody Studio. Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.</p>
 </footer>
 </body>
 </html>
